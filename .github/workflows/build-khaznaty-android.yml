@@ -10,7 +10,7 @@ on:
 
 permissions:
   contents: read
- njobs:
+jobs:
   build:
     name: Build offline Android APK
     runs-on: ubuntu-latest
