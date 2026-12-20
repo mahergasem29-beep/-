@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>منظّم المهام الذكي</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364e;--text:#edf3ff;--muted:#9aabc3;--accent:#72a7ff;--green:#45d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172943 0,var(--bg) 55%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);min-height:100vh;padding:28px 16px}
+main{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.tag{color:var(--green);font-size:13px}.card{background:#121d30eF;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 55px #0004}
+h1{font-size:clamp(25px,5vw,36px);margin:4px 0 8px}.sub{color:var(--muted);margin:0 0 22px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}.stat{background:#0c1728;border:1px solid var(--line);padding:14px;border-radius:14px}.stat b{display:block;font-size:24px}.stat span{color:var(--muted);font-size:12px}
+form{display:flex;gap:9px;margin:18px 0}input{min-width:0;flex:1;background:#0b1627;border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--accent)}button{border:0;border-radius:12px;padding:12px 17px;background:var(--accent);color:#071326;font:inherit;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.08)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.filters button,.minor{background:#1b2a40;color:var(--text);border:1px solid var(--line);padding:8px 12px;font-size:13px}.filters button.active{background:#24446e;border-color:#477cba}.list{list-style:none;padding:0;margin:0}.task{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{flex:0 0 18px;width:18px;height:18px;accent-color:var(--green)}.task .name{flex:1;overflow-wrap:anywhere}.task.done .name{color:var(--muted);text-decoration:line-through}.delete{background:transparent;color:#ff9c9c;padding:7px 10px}.empty{text-align:center;color:var(--muted);padding:28px 8px}.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+@media(max-width:520px){body{padding:16px 11px}.card{padding:17px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:20px}form{flex-direction:column}form button{width:100%}}
+</style></head>
+<body><main>
+<div class="top"><span class="tag">✦ إنتاجية بتركيز</span><span class="tag">يحفظ تلقائياً</span></div>
+<section class="card">
+<h1>منظّم المهام الذكي</h1><p class="sub">رتّب يومك، تابع إنجازك، وأنجز الأهم أولاً.</p>
+<div class="stats"><div class="stat"><b id="total">0</b><span>كل المهام</span></div><div class="stat"><b id="pending">0</b><span>قيد التنفيذ</span></div><div class="stat"><b id="completed">0</b><span>مكتملة</span></div></div>
+<form id="taskForm"><input id="taskInput" maxlength="160" placeholder="اكتب مهمة جديدة..." aria-label="مهمة جديدة" required><button type="submit">＋ أضف المهمة</button></form>
+<div class="filters" aria-label="تصفية المهام"><button type="button" data-filter="all" class="active">الكل</button><button type="button" data-filter="pending">قيد التنفيذ</button><button type="button" data-filter="completed">مكتملة</button></div>
+<ul class="list" id="taskList"></ul><div class="bottom"><span id="summary">ابدأ بإضافة أول مهمة.</span><button type="button" class="minor" id="clearDone">حذف المكتمل</button></div>
+</section><p style="text-align:center;color:#71839d;font-size:12px;margin-top:18px">بياناتك محفوظة على هذا الجهاز فقط.</p>
+</main>
+<script>
+const KEY='smart-task-organizer-v1';let tasks=[];let filter='all';
+try{tasks=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(tasks))tasks=[]}catch{tasks=[]}
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(tasks));render()}
+function render(){
+ const done=tasks.filter(t=>t.done).length;
+ $('total').textContent=tasks.length;$('pending').textContent=tasks.length-done;$('completed').textContent=done;
+ $('summary').textContent=tasks.length?('أنجزت '+done+' من '+tasks.length+' مهمة'):'ابدأ بإضافة أول مهمة.';
+ document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+ const shown=tasks.filter(t=>filter==='all'||(filter==='completed'?t.done:!t.done));
+ $('taskList').replaceChildren();
+ if(!shown.length){const li=document.createElement('li');li.className='empty';li.textContent=tasks.length?'لا توجد مهام في هذا التصنيف.':'لا توجد مهام بعد — أضف مهمتك الأولى.';$('taskList').append(li);return}
+ shown.forEach(task=>{
+  const li=document.createElement('li');li.className='task'+(task.done?' done':'');
+  const check=document.createElement('input');check.type='checkbox';check.checked=task.done;check.setAttribute('aria-label','تحديد المهمة مكتملة');check.addEventListener('change',()=>{task.done=check.checked;save()});
+  const name=document.createElement('span');name.className='name';name.textContent=task.text;
+  const del=document.createElement('button');del.className='delete';del.type='button';del.textContent='حذف';del.setAttribute('aria-label','حذف المهمة');del.addEventListener('click',()=>{tasks=tasks.filter(t=>t.id!==task.id);save()});
+  li.append(check,name,del);$('taskList').append(li);
+ });
+}
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();const text=$('taskInput').value.trim();if(!text)return;tasks.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2),text,done:false});$('taskInput').value='';save();$('taskInput').focus()});
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;render()}));
+$('clearDone').addEventListener('click',()=>{tasks=tasks.filter(t=>!t.done);save()});
+render();
+</script></body></html>
