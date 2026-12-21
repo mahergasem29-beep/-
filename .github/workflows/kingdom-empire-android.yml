@@ -28,6 +28,11 @@ jobs:
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
           yes | "$SDKMANAGER" --licenses >/dev/null
           "$SDKMANAGER" 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Validate game source and offline dependencies
+        working-directory: kingdom-empire
+        run: |
+          npm install
+          npm run validate
       - name: Install dependencies and create Android project
         working-directory: kingdom-empire
         run: |
