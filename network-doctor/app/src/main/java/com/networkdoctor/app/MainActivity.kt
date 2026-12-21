@@ -32,16 +32,14 @@ private val Cyan = Color(0xFF29C5F6)
 private val Gold = Color(0xFFFFC857)
 
 class MainActivity : ComponentActivity() {
-    private var permissionGranted by mutableStateOf(false)
     private var report by mutableStateOf("اضغط «فحص الشبكة» لقراءة المعلومات المتاحة.")
+
     private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        permissionGranted = granted
-        if (granted) report = diagnose()
+        report = if (granted) diagnose() else "لم تمنح صلاحية قراءة حالة الهاتف. يمكنك فتح إعدادات الشبكة يدوياً."
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        permissionGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Cyan, background = Navy, surface = Panel)) {
                 Screen(
@@ -51,12 +49,20 @@ class MainActivity : ComponentActivity() {
                             report = diagnose()
                         } else permissionLauncher.launch(Manifest.permission.READ_PHONE_STATE)
                     },
-                    onNetwork = { openSettings(Settings.ACTION_NETWORK_OPERATOR_SETTINGS) },
+                    onMobile = { openSettings(Settings.ACTION_NETWORK_OPERATOR_SETTINGS) },
                     onApn = { openSettings(Settings.ACTION_APN_SETTINGS) },
-                    onWireless = { openSettings(Settings.ACTION_WIRELESS_SETTINGS) },
+                    onWifi = { openSettings(Settings.ACTION_WIFI_SETTINGS) },
+                    onInternet = { openInternetPanel() },
                     onShare = { shareReport() }
                 )
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
+            report = diagnose()
         }
     }
 
@@ -64,24 +70,49 @@ class MainActivity : ComponentActivity() {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, "تقرير تشخيص شبكة الهاتف - Network Doctor")
-            putExtra(Intent.EXTRA_TEXT, report + "\n\nحلّل هذا التقرير وحدد خطوات إصلاح آمنة ومناسبة للهاتف.")
+            putExtra(Intent.EXTRA_TEXT, report + "\n\nحلّل هذا التقرير وحدد إجراءً مناسباً. لا تنفذ أي تغيير في إعدادات الهاتف دون موافقة المستخدم.")
         }
-        startActivity(Intent.createChooser(intent, "إرسال تقرير التشخيص"))
+        startActivity(Intent.createChooser(intent, "مشاركة تقرير التشخيص"))
     }
 
     private fun openSettings(action: String) {
-        try { startActivity(Intent(action)) }
-        catch (_: Exception) { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+        try {
+            startActivity(Intent(action))
+        } catch (_: Exception) {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
+        }
+    }
+
+    private fun openInternetPanel() {
+        try {
+            startActivity(Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY))
+        } catch (_: Exception) {
+            openSettings(Settings.ACTION_WIRELESS_SETTINGS)
+        }
     }
 
     @Suppress("MissingPermission")
     private fun diagnose(): String {
         val sm = getSystemService(SubscriptionManager::class.java)
         val tm = getSystemService(TelephonyManager::class.java)
+        val cm = getSystemService(ConnectivityManager::class.java)
         val out = StringBuilder()
         out.append("نتيجة فحص الجهاز\n")
         out.append("إصدار Android: ").append(android.os.Build.VERSION.RELEASE).append("\n")
-        out.append("طراز الجهاز: ").append(android.os.Build.MODEL).append("\n\n")
+        out.append("طراز الجهاز: ").append(android.os.Build.MODEL).append("\n")
+
+        val active = cm.activeNetwork
+        val caps = active?.let { cm.getNetworkCapabilities(it) }
+        val transport = when {
+            caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true -> "شبكة الهاتف"
+            caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> "Wi-Fi"
+            caps?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true -> "Ethernet"
+            else -> "لا يوجد اتصال معروف"
+        }
+        out.append("مسار الاتصال الحالي: ").append(transport).append("\n")
+        out.append("اتصال إنترنت متاح: ").append(if (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true) "نعم" else "لا").append("\n")
+        out.append("اتصال إنترنت متحقق: ").append(if (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true) "نعم" else "غير متحقق").append("\n\n")
+
         try {
             val subs = sm.activeSubscriptionInfoList.orEmpty()
             if (subs.isEmpty()) out.append("الشريحة: لم يتمكن النظام من عرض شريحة نشطة.\n")
@@ -96,10 +127,10 @@ class MainActivity : ComponentActivity() {
         } catch (e: SecurityException) {
             out.append("منع النظام قراءة بعض معلومات الشريحة: ").append(e.message ?: "صلاحية غير متاحة").append("\n")
         } catch (e: Exception) {
-            out.append("تعذر إكمال القراءة: ").append(e.javaClass.simpleName).append("\n")
+            out.append("تعذر إكمال قراءة الشريحة: ").append(e.javaClass.simpleName).append("\n")
         }
-        out.append("حالة IMS/VoLTE: لا تسمح صلاحيات التطبيقات العادية بقراءة حالة تسجيل IMS بشكل موثوق على جميع الأجهزة.\n")
-        out.append("الإجراء التالي: افتح إعدادات الشبكة وافحص نوع الشبكة وخيارات المكالمات عبر 4G مع شركة الاتصالات.")
+        out.append("حالة IMS/VoLTE: لا يمكن للتطبيقات العادية قراءتها بشكل موثوق على جميع الأجهزة.\n")
+        out.append("التحكم: يمكن فتح صفحات إعدادات الهاتف من الأزرار أدناه. تغيير بيانات الهاتف أو وضع الشبكة أو إعدادات IMS مباشرةً محظور على التطبيقات العادية.")
         return out.toString()
     }
 
@@ -118,31 +149,44 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Screen(report: String, onScan: () -> Unit, onNetwork: () -> Unit, onApn: () -> Unit, onWireless: () -> Unit, onShare: () -> Unit) {
+private fun Screen(
+    report: String,
+    onScan: () -> Unit,
+    onMobile: () -> Unit,
+    onApn: () -> Unit,
+    onWifi: () -> Unit,
+    onInternet: () -> Unit,
+    onShare: () -> Unit
+) {
     Column(
         Modifier.fillMaxSize().background(Navy).verticalScroll(rememberScrollState()).padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(22.dp))
-        Text("NETWORK DOCTOR", color = Cyan, fontSize = 13.sp, letterSpacing = 3.sp)
+        Text("NETWORK DOCTOR AI", color = Cyan, fontSize = 13.sp, letterSpacing = 2.sp)
         Text("طبيب الشبكات", color = Color.White, fontSize = 30.sp)
-        Text("تشخيص اتصال الهاتف وVoLTE", color = Gold, fontSize = 14.sp)
+        Text("مركز فحص وتحكم بإعدادات الاتصال", color = Gold, fontSize = 14.sp)
         Spacer(Modifier.height(22.dp))
         Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(22.dp)) {
             Column(Modifier.padding(18.dp)) {
-                Text("مركز التشخيص", color = Cyan, fontSize = 18.sp)
+                Text("حالة الهاتف والشبكة", color = Cyan, fontSize = 18.sp)
                 Spacer(Modifier.height(12.dp))
                 Text(report, color = Color(0xFFE4EDF7), fontSize = 14.sp, lineHeight = 23.sp)
             }
         }
         Spacer(Modifier.height(18.dp))
         Button(onClick = onScan, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("فحص الشبكة الآن") }
-        Spacer(Modifier.height(10.dp))
-        OutlinedButton(onClick = onNetwork, modifier = Modifier.fillMaxWidth()) { Text("إعدادات شبكة الهاتف") }
+        Spacer(Modifier.height(14.dp))
+        Text("مركز التحكم", color = Gold, fontSize = 18.sp)
+        Text("اختر صفحة الإعدادات، ثم عد إلى التطبيق لإعادة الفحص.", color = Color(0xFF91A7BD), fontSize = 12.sp)
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(onClick = onMobile, modifier = Modifier.fillMaxWidth()) { Text("إعدادات شبكة الهاتف وVoLTE") }
         OutlinedButton(onClick = onApn, modifier = Modifier.fillMaxWidth()) { Text("إعدادات نقاط الوصول APN") }
-        OutlinedButton(onClick = onWireless, modifier = Modifier.fillMaxWidth()) { Text("إعدادات الاتصال") }\n        OutlinedButton(onClick = onShare, modifier = Modifier.fillMaxWidth()) { Text("مشاركة تقرير التشخيص مع ChatGPT") }
+        OutlinedButton(onClick = onWifi, modifier = Modifier.fillMaxWidth()) { Text("إعدادات Wi-Fi") }
+        OutlinedButton(onClick = onInternet, modifier = Modifier.fillMaxWidth()) { Text("لوحة الاتصال والإنترنت") }
+        Spacer(Modifier.height(14.dp))
+        Button(onClick = onShare, modifier = Modifier.fillMaxWidth()) { Text("مشاركة تقرير الفحص مع ChatGPT") }
         Spacer(Modifier.height(16.dp))
-        Text("يعمل محلياً • لا يرسل بياناتك إلى الإنترنت", color = Color(0xFF91A7BD), fontSize = 12.sp)
-        Text("لا يغيّر إعدادات المودم أو IMS دون صلاحيات الشركة المصنّعة.", color = Color(0xFF91A7BD), fontSize = 11.sp)
+        Text("لا يغيّر التطبيق إعدادات المودم أو IMS تلقائياً. كل تعديل يتم من إعدادات Android وباختيارك.", color = Color(0xFF91A7BD), fontSize = 11.sp)
     }
 }
