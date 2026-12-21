@@ -168,7 +168,7 @@ private fun DoctorDashboard(
     onShare: () -> Unit
 ) {
     val connected = report.contains("اتصال إنترنت متحقق: نعم")
-    val simReady = report.contains("جاهزة")
+    val simReady = report.contains("حالة SIM: جاهزة")
     val cellular = report.contains("شبكة الهاتف") || report.contains("4G LTE")
     val score = if (connected) 92f else if (scanned && simReady) 58f else 24f
     val animatedScore by animateFloatAsState(targetValue = score, label = "network-score")
