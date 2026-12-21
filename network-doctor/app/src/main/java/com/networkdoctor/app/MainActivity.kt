@@ -3,6 +3,8 @@ package com.networkdoctor.app
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.provider.Settings
 import android.telephony.SubscriptionManager
@@ -51,10 +53,20 @@ class MainActivity : ComponentActivity() {
                     },
                     onNetwork = { openSettings(Settings.ACTION_NETWORK_OPERATOR_SETTINGS) },
                     onApn = { openSettings(Settings.ACTION_APN_SETTINGS) },
-                    onWireless = { openSettings(Settings.ACTION_WIRELESS_SETTINGS) }
+                    onWireless = { openSettings(Settings.ACTION_WIRELESS_SETTINGS) },
+                    onShare = { shareReport() }
                 )
             }
         }
+    }
+
+    private fun shareReport() {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "تقرير تشخيص شبكة الهاتف - Network Doctor")
+            putExtra(Intent.EXTRA_TEXT, report + "\n\nحلّل هذا التقرير وحدد خطوات إصلاح آمنة ومناسبة للهاتف.")
+        }
+        startActivity(Intent.createChooser(intent, "إرسال تقرير التشخيص"))
     }
 
     private fun openSettings(action: String) {
@@ -106,7 +118,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Screen(report: String, onScan: () -> Unit, onNetwork: () -> Unit, onApn: () -> Unit, onWireless: () -> Unit) {
+private fun Screen(report: String, onScan: () -> Unit, onNetwork: () -> Unit, onApn: () -> Unit, onWireless: () -> Unit, onShare: () -> Unit) {
     Column(
         Modifier.fillMaxSize().background(Navy).verticalScroll(rememberScrollState()).padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -128,7 +140,7 @@ private fun Screen(report: String, onScan: () -> Unit, onNetwork: () -> Unit, on
         Spacer(Modifier.height(10.dp))
         OutlinedButton(onClick = onNetwork, modifier = Modifier.fillMaxWidth()) { Text("إعدادات شبكة الهاتف") }
         OutlinedButton(onClick = onApn, modifier = Modifier.fillMaxWidth()) { Text("إعدادات نقاط الوصول APN") }
-        OutlinedButton(onClick = onWireless, modifier = Modifier.fillMaxWidth()) { Text("إعدادات الاتصال") }
+        OutlinedButton(onClick = onWireless, modifier = Modifier.fillMaxWidth()) { Text("إعدادات الاتصال") }\n        OutlinedButton(onClick = onShare, modifier = Modifier.fillMaxWidth()) { Text("مشاركة تقرير التشخيص مع ChatGPT") }
         Spacer(Modifier.height(16.dp))
         Text("يعمل محلياً • لا يرسل بياناتك إلى الإنترنت", color = Color(0xFF91A7BD), fontSize = 12.sp)
         Text("لا يغيّر إعدادات المودم أو IMS دون صلاحيات الشركة المصنّعة.", color = Color(0xFF91A7BD), fontSize = 11.sp)
