@@ -1,8 +1,21 @@
-# Empire of Kingdoms — Floot source mirror
+# إمبراطورية الممالك
 
-This folder mirrors the current game screen implementation authored in Floot project **عروش الممالك**.
+لعبة استراتيجية عربية ثنائية الأبعاد بمنظور مائل (Isometric)، مبنية لتعمل محلياً دون اتصال بالإنترنت داخل تطبيق Android.
 
-- `HomePage.tsx`: Arabic RTL game interface and game logic.
-- `HomePage.module.css`: game UI styling.
+## اللعبة الأساسية
+- ملف اللعبة: `www/index.html` — يحتوي الواجهة والرسم والمنطق البرمجي في ملف مستقل، دون اعتماد على خدمات خارجية أو خطوط أو صور عبر الإنترنت.
+- خريطة قابلة للسحب والتكبير والتصغير، مع حدود أراضٍ تتوسع عند ضم الأقاليم أو إنشاء المدن.
+- بناء المنازل والمزارع والمناجم والمحاجر والمنشرات والأسواق والثكنات والقلاع والمدن، مع تطوير المباني.
+- اقتصاد شهري: إنتاج الموارد، استهلاك الغذاء، دخل الخزينة والمصروفات.
+- سوق لشراء وبيع الغذاء والخشب والحجر.
+- إدارة الجيش والتجنيد والتحالفات ورضا السكان.
+- حملة من عشرة فصول بأهداف ومكافآت.
+- حفظ محلي باستخدام localStorage.
 
-The playable preview is hosted by Floot. Android packaging and offline-native integration remain separate validation work; this mirror is source backup, not an APK release.
+## البناء
+- Capacitor 7، Android SDK 35، Java 21.
+- ملف APK يُبنى عبر GitHub Actions من مجلد `kingdom-empire`.
+- Workflow: `.github/workflows/kingdom-empire-android.yml`.
+
+## عناصر Floot المساندة
+المجلد `floot-source/` يحتفظ بنسخة من واجهة الإدارة/الاقتصاد المبنية في Floot، وهي مرجع إضافي للتطوير وليست ملف تشغيل APK الأساسي.
