@@ -30,6 +30,29 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}#world{position:abs
 @media(min-width:850px){.side{width:225px}.mission{max-width:220px}.drawer{left:245px;right:245px;bottom:78px}.info{bottom:78px}}
 @media (orientation:landscape) and (max-height:520px){.top{top:4px;left:5px;right:5px;gap:4px}.brand{padding:5px 8px;font-size:12px}.resources{gap:3px}.res{min-width:52px;padding:4px 5px;font-size:9px}.res b{font-size:11px}.tool{padding:5px 7px;font-size:10px}.side{top:57px;right:5px;width:178px;max-height:calc(100% - 112px)}.side .panel{padding:7px}.build{min-height:43px;padding:5px 2px}.mission{top:58px;left:5px;max-width:180px;font-size:9px}.mission.panel{padding:7px}.bottom{bottom:4px;left:5px;right:5px;padding:3px}.tab{padding:6px 2px;font-size:10px}.drawer{bottom:49px;max-height:66vh;left:190px;right:190px}.info{bottom:49px;left:190px;right:190px;max-height:66vh;overflow:auto}.mapHint{bottom:49px;left:6px;font-size:8px}}
 
+
+/* Royal isometric UI refresh */
+:root{--ink:#fff2d4;--gold:#f3c65f;--green:#4f86c6;--panel:rgba(9,24,48,.96);--line:#d7ad55}
+body{background:#172b3d;color:#fff2d4}
+.brand,.res,.panel,.bottom,.tool{background:linear-gradient(145deg,rgba(22,48,79,.97),rgba(7,19,39,.98));border:1px solid #e2b85d99;box-shadow:0 7px 22px #020b18bb,inset 0 1px #ffffff16;border-radius:15px}
+.brand{color:#ffe3a0;text-shadow:0 1px 8px #e2ad4c44}
+.res{border-color:#d6ad62aa;background:linear-gradient(180deg,#203f65,#0b1d36)}
+.res b{color:#ffe19a;text-shadow:0 1px 5px #e5b34d55}
+.tool{color:#ffe9b9;border-color:#e4bb67;background:linear-gradient(180deg,#315d8c,#102d50)}
+.side .panel,.drawer.panel,.info.panel{background:linear-gradient(145deg,rgba(17,42,72,.98),rgba(5,17,36,.98));border-color:#e2b85d}
+.panel h3,.drawerHead h3{color:#ffdc8a}
+.build{border:1px solid #e1b75e;background:linear-gradient(160deg,#426e9b,#152e50);box-shadow:inset 0 1px #ffffff35,0 4px 10px #0008}
+.bottom{background:linear-gradient(180deg,#183b62f5,#071a33f8);border-color:#e5bd68;padding:6px}
+.tab{color:#ffe9c1;border-radius:12px;text-shadow:0 1px 3px #000}
+.tab.active{color:#201608;background:linear-gradient(100deg,#ffe69a,#d69a3e);box-shadow:0 0 12px #e9b94e77}
+.action{border-color:#d7ae61;background:linear-gradient(145deg,#254f79,#0d2748);color:#fff1d1;box-shadow:inset 0 1px #ffffff22,0 3px 9px #0005}
+.action b{color:#ffdf8d}
+.close{background:linear-gradient(180deg,#426b93,#183653);border-color:#e0b65d}
+.toast{background:#081a31f5;border-color:#f2c65e;box-shadow:0 5px 22px #000b}
+.modalcard{border-color:#edc66d;background:radial-gradient(ellipse at top,#315d83,#091b35 78%)}
+.mapHint{background:#0b2441e8;border-color:#d7ae6177}
+.infoActions #buySimilar{background:linear-gradient(145deg,#805d26,#4a3213);border-color:#f3cc70}
+@media(max-width:520px){.resources{grid-template-columns:repeat(5,minmax(0,1fr))}.res{border-radius:10px}}
 </style>
 </head>
 <body>
@@ -48,7 +71,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}#world{position:abs
 <div class="mission panel"><strong id="chapter">الفصل 1: بزوغ التاج</strong><div id="objective">ابنِ مزرعة وسوقاً.</div><div id="progress">0%</div><div class="bar"><i id="progressbar"></i></div></div>
 <aside class="side"><section class="panel"><h3>🏗️ تشييد المملكة</h3><div class="builds" id="builds"></div></section></aside>
 <div class="mapHint">اسحب لتحريك الخريطة · اضغط أرضاً فارغة للبناء · اضغط مبنى لإدارته</div>
-<section class="info panel" id="info"><div class="drawerHead"><h3 id="bname">المبنى</h3><button class="close" id="close">إغلاق</button></div><p id="bstats"></p><div id="specialActions" class="grid2"></div><div class="infoActions"><button class="action" id="upgrade">⬆️ تطوير المبنى</button><button class="action" id="demolish">إزالة المبنى</button></div></section>
+<section class="info panel" id="info"><div class="drawerHead"><h3 id="bname">المبنى</h3><button class="close" id="close">إغلاق</button></div><p id="bstats"></p><div id="specialActions" class="grid2"></div><div class="infoActions"><button class="action" id="upgrade">⬆️ تطوير المبنى</button><button class="action" id="buySimilar">🛒 شراء مثله</button><button class="action" id="demolish">إزالة المبنى</button></div></section>
 <section class="drawer panel" id="drawer"><div class="drawerHead"><h3 id="drawerTitle">المملكة</h3><button class="close" id="drawerClose">إغلاق</button></div><div id="drawerBody"></div></section>
 <nav class="bottom">
  <button class="tab active" data-tab="kingdom">🏰 المملكة</button><button class="tab" data-tab="market">🛒 السوق</button><button class="tab" data-tab="army">🛡️ الجيش</button><button class="tab" data-tab="council">📊 الحكم</button><button class="tab" data-tab="chapters">📜 الفصول</button><button class="tab" data-tab="campaign">⚔️ الحملة</button>
@@ -58,7 +81,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}#world{position:abs
 <script>
 (()=> {
 const canvas=document.getElementById('world'),g=canvas.getContext('2d');
-let W=innerWidth,H=innerHeight,dpr=1,zoom=.92,ox=innerWidth*.48,oy=innerHeight*.43,drag=null,placing=null,selected=null,pointer={x:0,y:0};
+let W=innerWidth,H=innerHeight,dpr=1,zoom=.92,ox=innerWidth*.48,oy=innerHeight*.43,drag=null,placing=null,selected=null,pointer={x:0,y:0},holdTimer=null,longPressed=false;
 const tw=76,th=38,cols=25,rows=23;
 const names={house:'منزل سكني',farm:'مزرعة',village:'قرية زراعية',camp:'معسكر سكاني',battlefield:'ساحة تدريب',lumber:'منشرة أخشاب',quarry:'محجر حجارة',mine:'منجم',market:'سوق تجاري',barracks:'ثكنة عسكرية',castle:'قلعة ملكية',city:'مدينة',watchtower:'برج مراقبة',academy:'أكاديمية',port:'ميناء تجاري'};
 const costs={
@@ -85,6 +108,7 @@ const chapters=[
 ];
 const initial=()=>({campaignWins:{},pendingEvent:null,harvested:{},gold:1800,wood:650,stone:500,food:900,army:80,population:900,prestige:15,happiness:88,month:1,chapter:1,land:1,alliances:0,buildings:[{id:1,type:'castle',x:12,y:10,level:1},{id:2,type:'farm',x:10,y:11,level:1}],nextId:3,log:['توليت الحكم في عاصمة التاج.']});
 let s=initial();try{const saved=JSON.parse(localStorage.getItem('kingdomEmpireSaveV2'));if(saved&&Array.isArray(saved.buildings))s={...initial(),...saved}}catch(e){}
+try{if(!localStorage.getItem('kingdomEmpireStarterBonusV1')){s.gold+=25000;s.wood+=10000;s.stone+=8000;s.food+=15000;localStorage.setItem('kingdomEmpireStarterBonusV1','1');addLog('منحة تأسيس: 25,000 ذهب وموارد للبناء والتوسع.');}}catch(e){}
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';g.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
 function iso(x,y){return{x:(x-y)*tw/2*zoom+ox,y:(x+y)*th/2*zoom+oy}}
 function uniso(x,y){const a=(x-ox)/(tw/2*zoom),b=(y-oy)/(th/2*zoom);return{x:Math.floor((a+b)/2),y:Math.floor((b-a)/2)}}
@@ -149,10 +173,12 @@ function createRoyalEvent(){const type=s.month%3;if(type===1){s.pendingEvent={ti
 function resolveEvent(choice){const e=s.pendingEvent;if(!e)return;if(e.kind==='trade'){if(choice===0){if(s.gold<180){toast('الخزينة لا تكفي لقبول الصفقة');return}s.gold-=180;s.wood+=140;s.food+=100;addLog('قبلت المملكة وفد التجار وأبرمت صفقة موارد.')}else{s.prestige+=4;addLog('رفضت المملكة عرض الوفد التجاري بأدب.')}}else if(e.kind==='drought'){if(choice===0){if(s.gold<160){toast('الخزينة لا تكفي لتمويل قنوات الري');return}s.gold-=160;s.food+=220;s.happiness=Math.min(100,s.happiness+5);addLog('موّلت المملكة قنوات الري لمواجهة الجفاف.')}else{s.happiness=Math.max(0,s.happiness-5);addLog('اعتمدت المملكة خطة ترشيد المخزون خلال الجفاف.')}}else{if(choice===0){if(s.food<100){toast('المخزون الغذائي لا يكفي لاستقبال العائلات');return}s.food-=100;s.population+=90;s.happiness=Math.min(100,s.happiness+3);addLog('استقبلت المملكة عائلات جديدة من الهضاب.')}else{s.prestige+=3;addLog('أجلت المملكة الاستقبال حتى يتحسن مخزون المؤن.')}}s.pendingEvent=null;updateUI();saveSilent();openDrawer('council');toast('تم تنفيذ قرار المجلس');}
 function endMonth(){const t=totals(),income=t.gold+count('market')*35,upkeep=100+Math.ceil(s.population*.04)+Math.ceil(s.army*.7),foodNeed=Math.ceil(s.population*.045);s.gold=Math.max(0,s.gold+income-upkeep);s.food=Math.max(0,s.food+t.food-foodNeed);s.wood+=t.wood;s.stone+=t.stone;s.population+=t.population;s.prestige+=t.prestige+(income>=upkeep?3:0);s.happiness=Math.max(0,Math.min(100,s.happiness+(s.food>0?2:-10)));s.month++;createRoyalEvent();addLog('انتهى الشهر '+(s.month-1)+': صافي '+(income-upkeep)+' ذهب، إنتاج '+t.food+' غذاء و'+t.wood+' خشب و'+t.stone+' حجر.');updateUI();saveSilent();openDrawer('council');toast('بدأ الشهر '+s.month+' · الوزير لديه تقرير جديد')}
 function claimChapter(){const ch=currentChapter();if(!ch.test(s)){toast('لم يكتمل هدف الفصل بعد');return}if(s.chapter>=10){toast('أصبحت إمبراطور الممالك العشر!');return}s.gold+=ch.reward;s.prestige+=20;s.chapter++;addLog('اجتزت فصل '+(s.chapter-1)+' وحصلت على '+ch.reward+' ذهب.');updateUI();openDrawer('chapters');saveSilent();toast('🎉 فُتح الفصل '+s.chapter)}
-canvas.addEventListener('pointerdown',e=>{pointer={x:e.clientX,y:e.clientY};drag={x:e.clientX,y:e.clientY,ox,oy,moved:false};canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{pointer={x:e.clientX,y:e.clientY};if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;if(drag.moved){ox=drag.ox+dx;oy=drag.oy+dy}}});
-canvas.addEventListener('pointerup',e=>{if(!drag)return;if(!drag.moved){const m=uniso(e.clientX,e.clientY);if(placing)place(m.x,m.y);else{const b=s.buildings.find(b=>b.x===m.x&&b.y===m.y)||null;if(b)openBuilding(b);else{selected=null;document.getElementById('info').classList.remove('show')}}}drag=null});
+canvas.addEventListener('pointerdown',e=>{pointer={x:e.clientX,y:e.clientY};drag={x:e.clientX,y:e.clientY,ox,oy,moved:false};longPressed=false;clearTimeout(holdTimer);holdTimer=setTimeout(()=>{if(!drag||drag.moved)return;const m=uniso(e.clientX,e.clientY),b=s.buildings.find(v=>v.x===m.x&&v.y===m.y);if(b){longPressed=true;openBuilding(b);toast('قائمة إدارة المبنى · اختر الترقية أو الشراء');}},560);canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{pointer={x:e.clientX,y:e.clientY};if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>7){drag.moved=true;clearTimeout(holdTimer)}if(drag.moved){ox=drag.ox+dx;oy=drag.oy+dy}}});
+canvas.addEventListener('pointerup',e=>{clearTimeout(holdTimer);if(!drag)return;if(!drag.moved&&!longPressed){const m=uniso(e.clientX,e.clientY);if(placing)place(m.x,m.y);else{const b=s.buildings.find(b=>b.x===m.x&&b.y===m.y)||null;if(b)openBuilding(b);else{selected=null;document.getElementById('info').classList.remove('show')}}}drag=null;longPressed=false});
+canvas.addEventListener('pointercancel',()=>{clearTimeout(holdTimer);drag=null;longPressed=false});
 document.getElementById('upgrade').onclick=()=>{if(!selected)return;const b=selected,c={gold:Math.round(costs[b.type].gold*b.level*1.15),wood:Math.round((costs[b.type].wood||0)*b.level*.7),stone:Math.round((costs[b.type].stone||0)*b.level*.7)};if(!Object.entries(c).every(([k,v])=>s[k]>=v)){toast('لا تملك موارد كافية للتطوير');return}Object.entries(c).forEach(([k,v])=>s[k]-=v);b.level++;openBuilding(b);saveSilent();toast('تم تطوير '+names[b.type]+' إلى المستوى '+b.level)};
+document.getElementById('buySimilar').onclick=()=>{if(!selected)return;const type=selected.type;startPlace(type);toast('اختر قطعة أرض فارغة لشراء '+names[type]+' جديد')};
 document.getElementById('demolish').onclick=()=>{if(!selected)return;if(selected.type==='castle'&&count('castle')===1){toast('لا يمكن إزالة آخر قلعة في المملكة');return}if(!confirm('إزالة '+names[selected.type]+'؟ لن تسترد تكلفة البناء.'))return;s.buildings=s.buildings.filter(b=>b.id!==selected.id);selected=null;document.getElementById('info').classList.remove('show');updateUI();saveSilent();toast('تمت إزالة المبنى')};
 document.getElementById('close').onclick=()=>document.getElementById('info').classList.remove('show');document.getElementById('drawerClose').onclick=()=>document.getElementById('drawer').classList.remove('show');
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));b.classList.add('active');openDrawer(b.dataset.tab)});
